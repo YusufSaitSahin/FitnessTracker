@@ -1,0 +1,15 @@
+# Build output
+/bin/
+/out/
+/target/
+*.class
+
+# Local configuration
+.env
+.env.*
+!.env.example
+*.local.properties
+/.idea/
+/.vscode/
+*.log
+*.launch
