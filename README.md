@@ -1,68 +1,31 @@
-# Fitness Tracker App
+# Fitness Tracker
 
-Bu proje, JavaFX ve MySQL kullanılarak geliştirilmiş kapsamlı bir masaüstü antrenman takip uygulamasıdır. Kullanıcıların kendi antrenman programlarını oluşturmalarına, set/tekrar/ağırlık bazında gelişimlerini takip etmelerine ve hareketlerin doğru formlarını öğrenmelerine olanak tanır.
+JavaFX ile geliştirdiğim bu masaüstü uygulamasında antrenmanlarımı set, tekrar ve ağırlık bazında kaydedebiliyor, bir egzersizde son kullandığım ağırlığı görebiliyorum. Proje geliştirme aşamasında.
 
-## Temel Özellikler
+## Özellikler
 
-* **Antrenman Şablonları (Routines):** Kullanıcılar Push, Pull, Legs, Full Body gibi kendi antrenman bölmelerini (split) oluşturabilir ve her güne özel hareket atayabilir.
+- Egzersizleri ada göre filtreleme, hedef kas grubunu ve hareket ipuçlarını görüntüleme
+- Antrenman sırasında setleri kaydetme ve aynı egzersizin son kaydına bakma
+- Antrenman sonunda toplam set sayısını ve hacmi hesaplama (her set için tekrar × ağırlık değerlerinin toplamı)
+- Seçilen tarihteki antrenmanları listeleme ve günlük takviye kullanımını kaydetme
 
-* **Aktif Antrenman Kaydı:** Antrenman esnasında her hareket için girilen set, tekrar ve ağırlık değerleri anlık olarak sisteme işlenir.
+## Kurulum
 
-* **Geçmiş ve Gelişim Takibi (History):** Geçmiş tarihlerde yapılan antrenmanlar, kaldırılan toplam ağırlıklar ve antrenman süreleri detaylı bir şekilde incelenebilir.
+1. JDK 25, JavaFX SDK 26 ve MySQL 8 kurun. MySQL Connector/J sürücüsü proje içindeki `lib/` dizininde bulunur.
+2. Yerel MySQL sunucusunda (localhost, 3306) boş bir `training_app` veritabanı oluşturun. MySQL Workbench üzerinden bu şemayı seçip `database.sql` dosyasını çalıştırın. **Bu betik mevcut tabloları silip yeniden oluşturur.** Mevcut bir kurulumu çalıştırırken bu adımı atlayın.
+3. Uygulama için yalnızca gerekli izinleri olan bir MySQL kullanıcısı tercih edin. Uygulama `exercises`, `workout_sessions` ve `workout_details` tablolarını okur. `workout_sessions`, `workout_details` ve `supplement_log` tablolarına kayıt ekler.
+4. Eclipse üzerinde projeyi içe aktarın. JavaFX SDK içindeki `lib` dizinini modül yoluna ekleyin. Çalıştırma yapılandırmasında VM arguments alanına kendi SDK yolunuzla aşağıdaki seçenekleri yazın.
 
-* **Egzersiz Kütüphanesi:**
+    ~~~text
+    --module-path "C:\javafx-sdk-26\lib" --add-modules javafx.controls,javafx.fxml --enable-native-access=javafx.graphics
+    ~~~
 
-  * Veritabanında kayıtlı yüzlerce egzersizin açıklaması ve hedef kas grubu.
+5. Uygulamayı başlatan işlemin ortamında `FITNESS_DB_USER` ve `FITNESS_DB_PASSWORD` değişkenlerini tanımlayın. Eclipse kullanıyorsanız Run Configurations → Java Application → Environment bölümünü kullanabilirsiniz. Yapılandırmayı yerel tutun, parola içeren bir .launch dosyasını paylaşmayın. Uygulama .env dosyasını otomatik okumaz.
+6. `src/application/Main.java` sınıfını çalıştırın. Bağlantıyı kontrol etmek için egzersiz listesini açın.
 
-  * Veritabanını yormamak adına dosya sisteminden (`src/gifs/`) dinamik olarak yüklenen hareket animasyonları (Örn: `bench_press.gif`).
+## Kod yapısı
 
-* **Kullanıcı Paneli (Dashboard):** Haftalık antrenman özeti ve aktif programların görüntülendiği ana ekran.
-
-## Kullanılan Teknolojiler
-
-* **Programlama Dili:** Java
-
-* **Kullanıcı Arayüzü:** JavaFX (FXML & CSS kullanılarak özel tasarım)
-
-* **Veritabanı:** MySQL
-
-* **Bağlantı:** JDBC
-
-* **Mimari Pattern:** MVC (Model-View-Controller)
-
-## Veritabanı Yapısı
-
-Uygulamanın veritabanı ilişkisel (relational) bir model üzerine kuruludur. Ana tablolar şunlardır:
-
-* `exercises`: Hareket isimleri, kas grupları ve ipuçları.
-
-* `routines`: Kullanıcının oluşturduğu antrenman şablonları.
-
-* `workout_history`: Günlük yapılan antrenmanların tarih ve süre bilgisi.
-
-* `workout_sets`: Hangi antrenmanda, hangi hareketin, kaç kilo ve kaç tekrar yapıldığını tutan detay tablosu.
-
-## Kurulum Adımları
-
-Projeyi kendi bilgisayarınızda çalıştırmak için aşağıdaki adımları izleyebilirsiniz:
-
-1. **Projeyi Klonlayın:**
-
-   ```
-   git clone https://github.com/YusufSaitSahin/FitnessTracker.git
-   
-   ```
-
-2. **Veritabanı Kurulumu:**
-
-   * Proje dizininde bulunan `database.sql` dosyasını MySQL (Workbench veya phpMyAdmin) üzerinden içe aktararak (import) tabloları otomatik olarak oluşturun.
-
-   * `src/utils/DatabaseConnection.java` dosyası içindeki veritabanı url, kullanıcı adı ve şifre kısımlarını kendi yerel veritabanı bilgilerinize göre güncelleyin.
-
-3. **Görsel İçerikler:**
-
-   * Uygulamanın egzersizler sekmesinde GIF'lerin çalışabilmesi için, hareket animasyonlarını `.gif` formatında `src/gifs/` klasörüne ekleyin.
-
-4. **Çalıştırma:**
-
-   * Projeyi IDE'nizde (Eclipse/IntelliJ) açın ve `Main.java` üzerinden derleyip çalıştırın.
+- `src/views` ve `src/controllers` ekranları ve kullanıcı etkileşimlerini içerir.
+- `src/models` antrenman, set ve takviye kayıtlarını temsil eder.
+- `src/utils/DatabaseConnection.java` JDBC bağlantısını açar. Kullanıcı adı veya parola eksikse ilgili değişkenin adını bildirir.
+- Antrenman geçmişi `workout_sessions` ve `workout_details` tablolarının `session_id` üzerinden birleştirilmesiyle oluşturulur.
